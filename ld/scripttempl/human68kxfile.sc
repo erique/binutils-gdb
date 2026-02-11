@@ -4,11 +4,23 @@ FINI='.fini : { *(.fini) }'
 CTORS='.ctors : { *(.ctors) }'
 DTORS='.dtors : { *(.dtors) }'
 
+if test -n "$RELOCATING"; then
+  PHDRS="PHDRS { text PT_LOAD FLAGS(5) ; data PT_LOAD FLAGS(6) ; }"
+  SEG_TEXT=":text"
+  SEG_DATA=":data"
+else
+  PHDRS=""
+  SEG_TEXT=""
+  SEG_DATA=""
+fi
+
 cat <<EOF
 OUTPUT_FORMAT("${OUTPUT_FORMAT}")
 ${LIB_SEARCH_DIRS}
 
 ${RELOCATING+ENTRY (${ENTRY})}
+
+${PHDRS}
 
 SECTIONS
 {
@@ -20,11 +32,11 @@ SECTIONS
     *(.text)
     *(.text.*)
 
-    ${RELOCATING+ *(.fini)} 
+    ${RELOCATING+ *(.fini)}
     ${RELOCATING+. = ALIGN (4);}
     ${RELOCATING+ etext = .;}
     ${RELOCATING+ _etext = .;}
-  }
+  } ${SEG_TEXT}
 
   .data ${RELOCATING+ SIZEOF(.text) + ADDR(.text)} :
   {
@@ -50,7 +62,7 @@ SECTIONS
     ${RELOCATING+. = ALIGN (4);}
     ${RELOCATING+ edata = .;}
     ${RELOCATING+ _edata = .;}
-  }
+  } ${SEG_DATA}
   .bss ${RELOCATING+ SIZEOF(.data) + ADDR(.data)} :
   {
     *(.bss)
@@ -58,7 +70,7 @@ SECTIONS
     ${RELOCATING+. = ALIGN (2);}
     ${RELOCATING+ end = .;}
     ${RELOCATING+ _end = .;}
-  }
+  } ${SEG_DATA}
   ${RELOCATING- ${INIT}}
   ${RELOCATING- ${FINI}}
   ${RELOCATING- ${CTORS}}
@@ -69,4 +81,3 @@ SECTIONS
   .stabstr 0 ${RELOCATING+(NOLOAD)} : { [ .stabstr ] }
 }
 EOF
-
