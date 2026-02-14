@@ -40,12 +40,12 @@ SECTIONS
 
   .data ${RELOCATING+ SIZEOF(.text) + ADDR(.text)} :
   {
-    ${CONSTRUCTING+ __ctors_start = . ; }
+    ${CONSTRUCTING+ ___ctors_start = . ; }
     ${CONSTRUCTING+ *(.ctors) }
-    ${CONSTRUCTING+ __ctors_end = . ; }
-    ${CONSTRUCTING+ __dtors_start = . ; }
+    ${CONSTRUCTING+ ___ctors_end = . ; }
+    ${CONSTRUCTING+ ___dtors_start = . ; }
     ${CONSTRUCTING+ *(.dtors) }
-    ${CONSTRUCTING+ __dtors_end = . ; }
+    ${CONSTRUCTING+ ___dtors_end = . ; }
     KEEP(SORT(*)(.ctors))
     KEEP(SORT(*)(.dtors))
 
